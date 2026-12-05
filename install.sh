@@ -214,6 +214,15 @@ install_apt_packages() {
 
     say "Installing Ubuntu packages..."
     run_as_root apt-get update
+    if ! command -v fastfetch >/dev/null 2>&1; then
+        if ! apt-cache show fastfetch >/dev/null 2>&1; then
+            if ! command -v add-apt-repository >/dev/null 2>&1; then
+                run_as_root apt-get install -y software-properties-common
+            fi
+            run_as_root add-apt-repository -y ppa:zhangsongcui3371/fastfetch
+        fi
+        packages+=(fastfetch)
+    fi
     run_as_root apt-get install -y "${packages[@]}"
 }
 
@@ -441,6 +450,7 @@ link_dotfiles() {
     say "Linking dotfiles from $DOTFILES..."
 
     backup_and_link "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
+    backup_and_link "$DOTFILES/fastfetch/config.jsonc" "${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc"
     backup_and_link "$DOTFILES/starship/starship.toml" "$HOME/.starship"
     backup_and_link "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
     backup_and_link "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"

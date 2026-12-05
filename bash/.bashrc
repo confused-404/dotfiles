@@ -36,6 +36,10 @@ if ! shopt -oq posix; then
   fi
 fi
 
+if [[ $- == *i* && -t 1 ]] && command -v fastfetch >/dev/null 2>&1; then
+    fastfetch
+fi
+
 # starship
 if [[ $- == *i* ]] && command -v starship >/dev/null 2>&1; then
     export STARSHIP_CONFIG="$HOME/.starship"
