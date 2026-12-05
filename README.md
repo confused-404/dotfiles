@@ -1,6 +1,6 @@
 # Dotfiles
 
-This repository contains personal shell, editor, terminal multiplexer, Git, Codex, and WezTerm configuration.
+This repository contains personal shell, editor, terminal multiplexer, Git, Codex, Ghostty, and WezTerm configuration.
 
 ## Installation
 
@@ -13,7 +13,18 @@ Run the default installation to link the standard configurations into your home 
 ./install.sh
 ```
 
-The default installation links Bash, Git, tmux, Neovim, Codex, and the shared `AGENTS.md` file.
+The default installation links Bash, Git, tmux, Neovim, Codex, Ghostty, and the shared `AGENTS.md` file.
+Ghostty reads its configuration from `$XDG_CONFIG_HOME/ghostty/config.ghostty`, defaulting to `~/.config/ghostty/config.ghostty`.
+Place custom themes in `ghostty/themes/` and select one by filename in `ghostty/config.ghostty`.
+The installer links each theme into Ghostty’s user themes directory.
+To expose your existing executable AppImage as `~/.local/bin/ghostty`, pass its path:
+
+```sh
+./install.sh --ghostty-appimage ~/Applications/Ghostty-1.4.0-x86_64.AppImage
+```
+
+Run the same command with the new filename when you replace the AppImage.
+
 To also link every tracked software configuration, including WezTerm, run:
 
 ```sh

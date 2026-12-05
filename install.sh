@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 DOTFILES=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 INSTALL_ALL=false
+GHOSTTY_APPIMAGE=""
 INSTALL_PACKAGES=true
 INSTALL_PLUGINS=true
 ASSUME_YES=false
@@ -49,6 +50,7 @@ Ubuntu release it should configure.
 
 Options:
   --all                     Also link every tracked configuration, including WezTerm.
+  --ghostty-appimage FILE    Link an existing executable AppImage as ~/.local/bin/ghostty.
   --ubuntu-version VERSION  Use VERSION without prompting (for example, 22.04).
   --skip-packages           Do not install apt packages, Neovim, Rust, or Tree-sitter CLI.
   --skip-plugins            Do not bootstrap Neovim plugins.
@@ -433,12 +435,24 @@ backup_and_link() {
 }
 
 link_dotfiles() {
+    local ghostty_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty"
+    local theme
+
     say "Linking dotfiles from $DOTFILES..."
 
     backup_and_link "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
     backup_and_link "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
     backup_and_link "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     backup_and_link "$DOTFILES/nvim" "$HOME/.config/nvim"
+
+    backup_and_link "$DOTFILES/ghostty/config.ghostty" "$ghostty_dir/config.ghostty"
+    for theme in "$DOTFILES"/ghostty/themes/*; do
+        [ -f "$theme" ] || continue
+        backup_and_link "$theme" "$ghostty_dir/themes/${theme##*/}"
+    done
+    if [ -n "$GHOSTTY_APPIMAGE" ]; then
+        backup_and_link "$GHOSTTY_APPIMAGE" "$HOME/.local/bin/ghostty"
+    fi
 
     # Keep Codex's runtime directory intact and link only the tracked config.
     backup_and_link "$DOTFILES/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
@@ -503,6 +517,14 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --all)
             INSTALL_ALL=true
+            ;;
+        --ghostty-appimage)
+            [ "$#" -ge 2 ] && [ -f "$2" ] && [ -x "$2" ] || die "--ghostty-appimage requires an executable AppImage file."
+            GHOSTTY_APPIMAGE=$(realpath -- "$2")
+            if [ "$GHOSTTY_APPIMAGE" = "$HOME/.local/bin/ghostty" ]; then
+                GHOSTTY_APPIMAGE=""  # Already installed directly at the launcher path.
+            fi
+            shift
             ;;
         --ubuntu-version)
             [ "$#" -ge 2 ] || die "--ubuntu-version requires a value."
