@@ -35,4 +35,9 @@ if ! shopt -oq posix; then
     . /etc/bash_completion
   fi
 fi
-eval "$(starship init bash)"
+
+# starship
+if [[ $- == *i* ]] && command -v starship >/dev/null 2>&1; then
+    export STARSHIP_CONFIG="$HOME/.starship"
+    eval "$(starship init bash)"
+fi

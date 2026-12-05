@@ -52,7 +52,7 @@ Options:
   --all                     Also link every tracked configuration, including WezTerm.
   --ghostty-appimage FILE    Link an existing executable AppImage as ~/.local/bin/ghostty.
   --ubuntu-version VERSION  Use VERSION without prompting (for example, 22.04).
-  --skip-packages           Do not install apt packages, Neovim, Rust, or Tree-sitter CLI.
+  --skip-packages           Do not install apt packages, Neovim, Rust, Tree-sitter CLI, or Starship.
   --skip-plugins            Do not bootstrap Neovim plugins.
   -y, --yes                 Accept installer confirmation prompts.
   --dry-run                 Print the actions without changing the system.
@@ -441,6 +441,7 @@ link_dotfiles() {
     say "Linking dotfiles from $DOTFILES..."
 
     backup_and_link "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
+    backup_and_link "$DOTFILES/starship/starship.toml" "$HOME/.starship"
     backup_and_link "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
     backup_and_link "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     backup_and_link "$DOTFILES/nvim" "$HOME/.config/nvim"
@@ -567,6 +568,12 @@ if [ "$INSTALL_PACKAGES" = true ]; then
         install_apt_packages
         install_neovim
         install_tree_sitter_cli
+        if ! command -v starship >/dev/null 2>&1; then
+            if ! command -v cargo >/dev/null 2>&1; then
+                install_rust_toolchain
+            fi
+            run cargo install --locked starship
+        fi
     else
         warn "Skipping package installation."
     fi
