@@ -195,6 +195,7 @@ install_apt_packages() {
         g++
         git
         gzip
+        imagemagick
         libssl-dev
         make
         nodejs
