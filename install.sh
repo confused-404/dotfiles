@@ -200,6 +200,8 @@ install_apt_packages() {
         nodejs
         npm
         pkg-config
+        python3-ipykernel
+        python3-jupyter-client
         ripgrep
         tmux
         unzip
